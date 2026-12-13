@@ -2892,6 +2892,8 @@
         }
       }
 
+      const sameFloor = z.floor === p.floor;
+
       // Hard AI: lead target for fast variants (Runner / Crawler)
       if (aiLevel >= 3 && sameFloor && !doorTarget && (z.type === 'runner' || z.type === 'crawler')) {
         const leadTime = clamp(Math.hypot(p.x - z.x, p.y - z.y) / 420, 0.08, 0.38);
@@ -2903,7 +2905,6 @@
       const dy = ty - z.y;
       const dist = Math.hypot(dx, dy) || 1;
       const distToPlayer = Math.hypot(p.x - z.x, p.y - z.y);
-      const sameFloor = z.floor === p.floor;
 
       // Runner lunge
       if (z.type === 'runner' && sameFloor && !doorTarget) {
@@ -4603,6 +4604,10 @@
   let last = performance.now();
 
   function frame(now) {
+    // Schedule next frame first: an exception in update/render must not
+    // permanently kill the loop (black screen that survives restarting).
+    requestAnimationFrame(frame);
+
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
 
@@ -4618,8 +4623,6 @@
     } else if (game.mode === 'paused' || game.mode === 'gameover' || game.mode === 'reading') {
       render();
     }
-
-    requestAnimationFrame(frame);
   }
 
   requestAnimationFrame(frame);
