@@ -1,0 +1,18 @@
+{
+ "cell": 64,
+ "columnas": 7,
+ "direcciones": [
+  "abajo",
+  "izquierda",
+  "derecha",
+  "arriba"
+ ],
+ "animaciones": {
+  "idle": 4,
+  "walk": 6,
+  "attack": 5,
+  "hit": 1,
+  "death": 7
+ },
+ "fila": "indice_direccion*5+indice_animacion (animaciones en el orden idle,walk,attack,hit,death)"
+}

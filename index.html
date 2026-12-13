@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>DEADLIGHT — Zombie Survival</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+
+    <div id="hud">
+      <div class="hud-top">
+        <div id="charBadge" class="char-badge hidden">
+          <img id="charPortrait" src="Sprites/Niko_face.png" alt="Character" />
+        </div>
+        <div class="stat health-stat">
+          <span class="label">HEALTH</span>
+          <div class="bar"><i id="healthFill"></i></div>
+          <span class="value" id="healthText">100</span>
+        </div>
+        <div class="stat stamina-stat">
+          <span class="label">STAMINA</span>
+          <div class="bar stamina"><i id="staminaFill"></i></div>
+          <span class="value" id="staminaText">100</span>
+        </div>
+        <div class="stat"><span class="label">WAVE</span><span class="value" id="waveText">0</span></div>
+        <div class="stat"><span class="label">STATUS</span><span class="value" id="waveStatusText">READY</span></div>
+        <div class="stat"><span class="label">DIFF</span><span class="value" id="diffText">MED</span></div>
+        <div class="stat"><span class="label">ZOMBIES</span><span class="value" id="zombieText">0</span></div>
+        <div class="stat"><span class="label">KILLS</span><span class="value" id="killText">0</span></div>
+        <div class="stat"><span class="label">SCRAP</span><span class="value" id="scrapText">0</span></div>
+        <div class="stat"><span class="label">NOTES</span><span class="value" id="noteText">0/10</span></div>
+        <div class="stat"><span class="label">SCORE</span><span class="value" id="scoreText">0</span></div>
+      </div>
+
+      <div id="locationBadge" class="location-badge hidden"></div>
+      <div id="escapeHud" class="escape-hud hidden">
+        <div class="escape-hud-title">ESCAPE BOAT // SOUTH DOCK</div>
+        <div class="escape-items">
+          <span id="escTools" class="esc-item">[ ] TOOLS</span>
+          <span id="escFuel" class="esc-item">[ ] FUEL TANK</span>
+          <span id="escEngine" class="esc-item">[ ] ENGINE</span>
+        </div>
+        <div id="escProgressWrap" class="esc-progress-wrap hidden">
+          <div id="escProgressLabel" class="esc-progress-label">ATTACHING... 20.0s</div>
+          <div class="esc-progress-bar"><i id="escProgressFill"></i></div>
+        </div>
+      </div>
+      <div id="achievementToast" class="achievement-toast hidden">
+        <div class="ach-tag">ACHIEVEMENT UNLOCKED</div>
+        <div class="ach-title" id="achTitle">THE EIGHTH PAGE</div>
+        <div class="ach-desc" id="achDesc">You witnessed The Tall Man in the Deadlight fog.</div>
+      </div>
+      <div id="interactPrompt" class="interact-prompt hidden"></div>
+      <div id="craftBar" class="craft-bar hidden">
+        <span><b>[C]</b> Craft Ammo (3 Scrap)</span>
+        <span><b>[F]</b> Craft Bandage +25 HP (3 Scrap)</span>
+      </div>
+
+      <div id="weapons"></div>
+
+      <div class="minimap">
+        <canvas id="minimapCanvas" width="176" height="176"></canvas>
+        <div class="minimap-tag" id="minimapTag">SURFACE</div>
+      </div>
+    </div>
+
+    <div id="startScreen" class="overlay">
+      <div class="panel start-panel">
+        <div class="start-header">
+          <div class="title-eyebrow">SECTOR 4 // QUARANTINE BREACH</div>
+          <h1>DEADLIGHT</h1>
+          <p class="sub">Survive the escalating horde. Scavenge the ruins. Escape by boat before dawn.</p>
+        </div>
+
+        <div class="start-grid">
+          <div class="start-col">
+            <div class="section-label">SELECT SURVIVOR</div>
+            <div class="char-select">
+              <button type="button" class="char-card active" data-char="marcus">
+                <span class="char-avatar marcus-avatar">MV</span>
+                <span class="char-info">
+                  <b>MARCUS VANCE</b>
+                  <small>Grid Engineer · Last Responder</small>
+                </span>
+              </button>
+              <button type="button" class="char-card" data-char="niko">
+                <img class="char-avatar" src="Sprites/Niko_face.png" alt="Niko" />
+                <span class="char-info">
+                  <b>NIKO</b>
+                  <small>Lost Traveler · Stranger in the Fog</small>
+                </span>
+              </button>
+            </div>
+            <div class="backstory">
+              <div class="backstory-tag">DOSSIER // MARCUS VANCE — SUBSTATION ENGINEER</div>
+              <p>
+                When the Deadlight blackout melted Sector 4’s transformers and the quarantine perimeter
+                collapsed, Marcus refused the evac order to keep the emergency beacons alive. Left behind
+                when the last convoy pulled out, he knows every alley, manhole, and fuse box in the
+                district. Armed with scavenged hardware and stubborn grit, he intends to hold the grid
+                until dawn—and uncover what Dr. Rostova found beneath the ruins.
+              </p>
+              <div class="backstory-quote">"If the beacons go dark, nobody left in Sector 4 makes it out."</div>
+            </div>
+          </div>
+
+          <div class="start-col">
+            <div class="section-label">EXTRACTION OBJECTIVE // SOUTH DOCK</div>
+            <div class="objective-box">
+              <div><b>1. Repair Tools</b> — Randomized across Sector 4 ruins.</div>
+              <div><b>2. Fuel Tank</b> — Find the empty tank, then fill it at the <b>Gas Station</b>.</div>
+              <div><b>3. Boat Engine</b> — Recover from the <b>East Freight Warehouse</b>.</div>
+              <div><b>4. Attach &amp; Escape</b> — Hold ground at the South Dock; press <b>[V]</b> (20s per part).</div>
+            </div>
+
+            <div class="section-label">DIFFICULTY // ZOMBIE AI</div>
+            <div class="diff-select">
+              <button type="button" class="diff-btn" data-diff="easy">
+                <b>EASY</b>
+                <small>Basic AI · Forgiving</small>
+              </button>
+              <button type="button" class="diff-btn active" data-diff="medium">
+                <b>MEDIUM</b>
+                <small>Smart Pathing · Balanced</small>
+              </button>
+              <button type="button" class="diff-btn" data-diff="hard">
+                <b>HARD</b>
+                <small>Flanking &amp; Tactical AI</small>
+              </button>
+            </div>
+
+            <div class="section-label">CONTROLS</div>
+            <ul class="controls">
+              <li><b>WASD / Arrows</b> move</li>
+              <li><b>Shift</b> sprint</li>
+              <li><b>Mouse / Click</b> aim &amp; shoot</li>
+              <li><b>E</b> interact / door / fill fuel</li>
+              <li><b>V</b> attach boat part (20s)</li>
+              <li><b>C / F</b> craft ammo / bandage</li>
+              <li><b>1 – 6 / Wheel</b> weapon</li>
+              <li><b>R / P / M</b> reload / pause / music</li>
+            </ul>
+          </div>
+        </div>
+
+        <p class="hint">
+          Enter 1-story &amp; 2-story ruined houses through doors with <b>E</b>, descend into the
+          <b>Sewers</b> or <b>Dark Cavern</b> for extra supplies, and watch the minimap for glowing
+          escape part beacons.
+        </p>
+        <button id="startBtn" class="btn-primary">DEPLOY TO SECTOR 4</button>
+      </div>
+    </div>
+
+    <div id="pauseScreen" class="overlay hidden">
+      <div class="panel small-panel">
+        <h1>PAUSED</h1>
+        <p class="sub">Catch your breath. The horde is still out there.</p>
+        <div class="btn-row">
+          <button id="resumeBtn">RESUME (P)</button>
+          <button id="pauseRestartBtn">RESTART</button>
+          <button id="pauseMenuBtn" class="btn-secondary">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="endScreen" class="overlay hidden">
+      <div class="panel">
+        <h1 id="endTitle" class="dead">YOU DIED</h1>
+        <p class="sub" id="endSub">Marcus Vance fell in Sector 4.</p>
+        <div class="end-stats">
+          <div><span>WAVE</span><b id="endWave">0</b></div>
+          <div><span>KILLS</span><b id="endKills">0</b></div>
+          <div><span>NOTES</span><b id="endNotes">0/12</b></div>
+          <div><span>SCORE</span><b id="endScore">0</b></div>
+        </div>
+        <div id="endAchList" class="end-ach-list"></div>
+        <div id="endAch" class="end-ach hidden">★ SECRET ACHIEVEMENT: THE EIGHTH PAGE</div>
+        <div class="btn-row">
+          <button id="restartBtn">TRY AGAIN</button>
+          <button id="endMenuBtn" class="btn-secondary">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="noteModal" class="overlay hidden">
+      <div class="panel note-panel">
+        <div class="note-tag" id="noteTag">RECOVERED NOTE</div>
+        <h2 id="noteTitle">Note Title</h2>
+        <p class="note-body" id="noteBody"></p>
+        <button id="closeNoteBtn">CLOSE [E]</button>
+      </div>
+    </div>
+
+    <script src="game.js"></script>
+  </body>
+</html>
